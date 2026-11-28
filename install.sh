@@ -22,6 +22,7 @@ REPOS=(
     blurred-files
     blurred-settings
     blurred-viewer
+    blurred-welcome
 )
 
 if [ "$WITH_GREETER" -eq 1 ]; then
