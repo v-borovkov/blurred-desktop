@@ -2,33 +2,27 @@
 
 > **Note:** Blurred Desktop Suite is currently in **alpha**. While core features and automated tests are in place, please report any compositor-specific quirks or edge cases via GitHub Issues.
 
-A cohesive Wayland desktop environment built around **Wayfire**, **pure C**, **GTK4 (`gtk4-layer-shell`)**, and **Cairo superellipse glass geometry** with live-synchronized accent gradients and Kawase blur.
+A hardware-accelerated, frosted-glass superellipse desktop environment for **Wayfire / Wayland**, built in C17 / C++20 and GTK4 + Cairo with live theme synchronization (`~/.config/blurred/theme.ini`).
 
-## Suite Components
+## Included Components (12 Repositories)
 
-| Repository | Role | Standalone Compatible? |
-| :--- | :--- | :--- |
-| **[blurred-decor](https://github.com/blurred-decor)** | Wayfire server-side decoration plugin wrapping third-party windows in superellipse glass & glowing window controls | Wayfire only |
-| **[blurred-panel](https://github.com/blurred-panel)** | Translucent superellipse Wayland top bar | Wayland (`wlr-layer-shell`) |
-| **[blurred-dock](https://github.com/blurred-dock)** | Translucent Wayland dock with live drag-and-drop pinning & 2-in-1 app grid launcher | Wayland (`wlr-layer-shell`) |
-| **[blurred-files](https://github.com/blurred-files)** | Superellipse glass file manager & `--desktop` icon/wallpaper layer | Yes (`--desktop` requires `wlr-layer-shell`) |
-| **[blurred-settings](https://github.com/blurred-settings)** | Unified Control Center for live theme colors, superellipse curves, blur physics, displays, wallpapers, and cursors/icons | Blurred Suite / Wayfire only |
-| **[blurred-greeter](https://github.com/blurred-greeter)** | Superellipse glass `greetd` login manager with automatic user preselection & session persistence | `greetd` + Wayland |
-| **[blurred-viewer](https://github.com/blurred-viewer)** | Hardware-accelerated superellipse glass image viewer | Yes |
+### Core Shell & Compositor (Beta)
+- **`blurred-decor`** — Wayfire C++ decoration plugin rendering unclamped superellipse window frames, inner bevels, and dynamic outer shadows.
+- **`blurred-panel`** — Wayland top bar with live clock, system tray, audio/network/battery controls, and workspace switcher.
+- **`blurred-dock`** — Floating frosted superellipse application dock with running indicators and full-screen app launcher grid.
+- **`blurred-files`** — Dual-surface file manager with sculpted 3D concave header, live thumbnails, breadcrumbs, and marquee selection.
+- **`blurred-settings`** — Live theme & compositor customizer (accent gradients, glass opacity, blur strength, superellipse curvature, Light/Dark mode).
+- **`blurred-greeter`** — Frosted superellipse Wayland session greeter (`greetd`).
 
-## Prerequisites
-
-Install development headers for:
-- `wayfire` (with `blur` and `foreign-toplevel` plugins)
-- `gtk4` and `gtk4-layer-shell`
-- `gio-unix-2.0`, `cairo`, `pango`
-- `swaybg` (wallpaper daemon) and `cage` + `greetd` (optional, for `blurred-greeter`)
+### Desktop Applications & Utilities (Alpha)
+- **`blurred-viewer`** — Hardware-accelerated image viewer with zoom, rotation, and folder filmstrip navigation.
+- **`blurred-welcome`** — Interactive onboarding tour, quick theme presets, and desktop shortcuts hub.
+- **`blurred-monitor`** — Live 60-second Cairo sparkline system monitor (CPU, Memory & Swap, Network I/O) and process manager.
+- **`blurred-calculator`** — Standard & scientific calculator with in-display scrollable calculation tape.
+- **`blurred-pdf`** — Continuous fit-to-width PDF viewer with interactive Cairo signature pad and signed PDF export.
+- **`blurred-editor`** — Multi-tab text and code editor with synced line-number gutter, syntax highlighting, and Find & Replace.
 
 ## Quick Install
-
 ```bash
-git clone https://github.com/blurred-desktop.git
-cd blurred-desktop
-./install.sh                # Installs core desktop suite
-./install.sh --with-greeter # Also installs & configures blurred-greeter for greetd
+./install.sh
 ```
