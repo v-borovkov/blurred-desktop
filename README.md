@@ -1,5 +1,7 @@
 # Blurred Desktop Suite
 
+> **Note:** Blurred Desktop Suite is currently in **alpha**. While core features and automated tests are in place, please report any compositor-specific quirks or edge cases via GitHub Issues.
+
 A cohesive Wayland desktop environment built around **Wayfire**, **pure C**, **GTK4 (`gtk4-layer-shell`)**, and **Cairo superellipse glass geometry** with live-synchronized accent gradients and Kawase blur.
 
 ## Suite Components
