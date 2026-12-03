@@ -129,18 +129,24 @@ DBUS_EOF
             /usr/share/wayland-sessions/blurred-wayfire.desktop
     fi
 
-    if [ -d "$SCRIPT_DIR/configs/greetd" ] && command -v greetd >/dev/null 2>&1; then
+    if [ -d "$SCRIPT_DIR/configs/greetd" ] && command -v greetd >/dev/null 2>&1 && command -v cage >/dev/null 2>&1 && command -v wayfire >/dev/null 2>&1 && [ -x /usr/local/bin/blurred_greeter ]; then
         echo "==> Configuring greetd + blurred_greeter login manager..."
+        GREETER_USER="greeter"
+        if id -u _greetd >/dev/null 2>&1; then
+            GREETER_USER="_greetd"
+        fi
         sudo mkdir -p /etc/greetd
         if [ -f /etc/greetd/config.toml ]; then
             sudo cp -a /etc/greetd/config.toml "/etc/greetd/config.toml.bak.$(date +%Y%m%d-%H%M%S)"
         fi
-        sudo install -Dm644 "$SCRIPT_DIR/configs/greetd/config.toml" /etc/greetd/config.toml
+        sed "s|^user = .*|user = \"$GREETER_USER\"|" "$SCRIPT_DIR/configs/greetd/config.toml" | sudo tee /etc/greetd/config.toml >/dev/null
         sudo install -Dm644 "$SCRIPT_DIR/configs/greetd/environments" /etc/greetd/environments
         if command -v systemctl >/dev/null 2>&1; then
             sudo systemctl disable display-manager.service 2>/dev/null || true
             sudo systemctl enable greetd.service 2>/dev/null || true
         fi
+    else
+        echo "==> Keeping existing display manager (greetd/cage/wayfire not all present)."
     fi
 
     if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
