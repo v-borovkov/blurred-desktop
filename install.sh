@@ -49,13 +49,13 @@ install_system_deps() {
     if command -v zypper >/dev/null 2>&1; then
         sudo zypper --non-interactive install -y \
             gcc gcc-c++ make meson ninja pkgconf-pkg-config git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome greetd \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker grim slurp wl-clipboard brightnessctl playerctl pavucontrol NetworkManager bluez greetd \
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v dnf >/dev/null 2>&1; then
         sudo dnf install -y \
             gcc gcc-c++ make meson ninja-build pkgconf-pkg-config git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker grim slurp wl-clipboard brightnessctl playerctl pavucontrol network-manager-applet bluez \
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v apt-get >/dev/null 2>&1; then
@@ -68,7 +68,7 @@ install_system_deps() {
     elif command -v pacman >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm \
             base-devel meson ninja pkgconf git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome gtk4 gtk4-layer-shell wf-config poppler-glib libwebp
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker grim slurp wl-clipboard brightnessctl playerctl pavucontrol networkmanager bluez gtk4 gtk4-layer-shell wf-config poppler-glib libwebp
     fi
 }
 
