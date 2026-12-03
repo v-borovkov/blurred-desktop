@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ORG_URL="${BLURRED_ORG_URL:-https://github.com}"
+SRC_ROOT="${BLURRED_BUILD_ROOT:-$HOME/.cache/blurred-desktop-src}"
+WITH_SYSTEM="${1:-}"
+
+REPOS=(
+    "blurred-decor"
+    "blurred-panel"
+    "blurred-dock"
+    "blurred-files"
+    "blurred-settings"
+    "blurred-greeter"
+    "blurred-viewer"
+    "blurred-welcome"
+    "blurred-monitor"
+    "blurred-calculator"
+    "blurred-pdf"
+    "blurred-editor"
+    "blurred-player"
+)
+
+if [ "$WITH_SYSTEM" = "--system" ] && command -v zypper >/dev/null 2>&1; then
+    echo "==> Updating openSUSE Tumbleweed base packages..."
+    sudo zypper --non-interactive --gpg-auto-import-keys refresh
+    sudo zypper --non-interactive dup -y
+fi
+
+mkdir -p "$SRC_ROOT"
+UPDATED=0
+
+for repo in "${REPOS[@]}"; do
+    REPO_DIR="$SRC_ROOT/$repo"
+    if [ -d "$REPO_DIR/.git" ]; then
+        OLD_REV="$(git -C "$REPO_DIR" rev-parse HEAD)"
+        git -C "$REPO_DIR" pull --ff-only --quiet || true
+        NEW_REV="$(git -C "$REPO_DIR" rev-parse HEAD)"
+        if [ "$OLD_REV" = "$NEW_REV" ]; then
+            echo "  [up-to-date] $repo"
+            continue
+        fi
+    else
+        echo "  [cloning] $repo..."
+        git clone --depth=1 "$ORG_URL/$repo.git" "$REPO_DIR"
+    fi
+
+    echo "  [building] $repo..."
+    cd "$REPO_DIR"
+    if [ -f "meson.build" ]; then
+        meson setup build --wipe || meson setup build
+        ninja -C build
+        sudo ninja -C build install
+    elif [ -f "Makefile" ]; then
+        make clean || true
+        make -j"$(nproc)"
+        sudo make install
+    fi
+    UPDATED=$((UPDATED + 1))
+done
+
+if [ "$UPDATED" -gt 0 ]; then
+    echo "==> Refreshing desktop caches & restarting shell components..."
+    sudo ldconfig || true
+    sudo update-desktop-database /usr/local/share/applications /usr/share/applications 2>/dev/null || true
+    systemctl --user restart blurred-files-portal.service 2>/dev/null || true
+    pkill -x blurred_panel 2>/dev/null && nohup /usr/local/bin/blurred_panel >/dev/null 2>&1 &
+    pkill -x blurred_dock 2>/dev/null && nohup /usr/local/bin/blurred_dock >/dev/null 2>&1 &
+    echo "==> Updated $UPDATED component(s)! Log out & back in if blurred-decor was updated."
+else
+    echo "==> Blurred Desktop Suite is already completely up to date!"
+fi
