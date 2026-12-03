@@ -1,0 +1,79 @@
+name: Build & Publish Blurred OS ISO
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    name: Build Bootable Tumbleweed ISO (kiwi-ng)
+    runs-on: ubuntu-latest
+    container:
+      image: opensuse/tumbleweed:latest
+      options: --privileged
+
+    steps:
+      - name: Checkout blurred-desktop
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies & kiwi-ng
+        run: |
+          for i in 1 2 3 4 5; do
+            zypper --non-interactive --gpg-auto-import-keys refresh && zypper --non-interactive se -x gcc >/dev/null 2>&1 && break
+            zypper --non-interactive mr -d repo-oss || true
+            zypper --non-interactive ar -f http://gwdg.de gwdg-oss || true
+            zypper clean -a
+            sleep 10
+          done
+          zypper --non-interactive install --allow-downgrade -y \
+            gcc gcc-c++ make meson ninja pkgconf-pkg-config git tar gzip \
+            python3-kiwi kiwi-systemdeps-iso-media \
+            'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' \
+            'pkgconfig(wayfire)' 'pkgconfig(wf-config)' \
+            'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
+
+      - name: Clone & Build All 13 Blurred Suite Repositories
+        run: |
+          mkdir -p /tmp/blurred-src
+          REPOS=(
+            blurred-decor blurred-panel blurred-dock blurred-files
+            blurred-settings blurred-greeter blurred-viewer blurred-welcome
+            blurred-monitor blurred-calculator blurred-pdf blurred-editor
+            blurred-player
+          )
+          for repo in "${REPOS[@]}"; do
+            echo "==> Cloning & building $repo..."
+            git clone --depth=1 "https://github.com{repo}.git" "/tmp/blurred-src/$repo"
+            make -C "/tmp/blurred-src/$repo" -j"$(nproc)"
+            mv "/tmp/blurred-src/$repo" "$HOME/$repo"
+          done
+
+      - name: Stage Suite & Build ISO via kiwi-ng
+        run: |
+          sed -i 's/sudo //g' kiwi/build_iso.sh
+          ./kiwi/build_iso.sh /tmp/blurred-os-iso
+          cd /tmp/blurred-os-iso
+          for f in *.iso; do
+            sha256sum "$f" > "$f.sha256"
+          done
+          mkdir -p "$GITHUB_WORKSPACE/release-iso"
+          mv /tmp/blurred-os-iso/*.iso /tmp/blurred-os-iso/*.sha256 "$GITHUB_WORKSPACE/release-iso/"
+
+      - name: Upload ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blurred-os-tumbleweed-iso
+          path: release-iso/*
+          retention-days: 7
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-iso/*
