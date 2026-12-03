@@ -49,13 +49,13 @@ install_system_deps() {
     if command -v zypper >/dev/null 2>&1; then
         sudo zypper --non-interactive install -y \
             gcc gcc-c++ make meson ninja pkgconf-pkg-config git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol NetworkManager bluez greetd \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol NetworkManager bluez greetd cage \
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v dnf >/dev/null 2>&1; then
         sudo dnf install -y \
             gcc gcc-c++ make meson ninja-build pkgconf-pkg-config git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol network-manager-applet bluez \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol network-manager-applet bluez greetd cage \
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v apt-get >/dev/null 2>&1; then
@@ -68,7 +68,7 @@ install_system_deps() {
     elif command -v pacman >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm \
             base-devel meson ninja pkgconf git wayfire mako swaybg \
-            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol networkmanager bluez gtk4 gtk4-layer-shell wf-config poppler-glib libwebp
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome hyprpicker wlr-randr grim slurp wl-clipboard brightnessctl playerctl pavucontrol networkmanager bluez greetd cage gtk4 gtk4-layer-shell wf-config poppler-glib libwebp
     fi
 }
 
@@ -109,6 +109,20 @@ DBUS_EOF
     if [ -f "$SCRIPT_DIR/configs/wayland-sessions/blurred-wayfire.desktop" ]; then
         sudo install -Dm644 "$SCRIPT_DIR/configs/wayland-sessions/blurred-wayfire.desktop" \
             /usr/share/wayland-sessions/blurred-wayfire.desktop
+    fi
+
+    if [ -d "$SCRIPT_DIR/configs/greetd" ] && command -v greetd >/dev/null 2>&1; then
+        echo "==> Configuring greetd + blurred_greeter login manager..."
+        sudo mkdir -p /etc/greetd
+        if [ -f /etc/greetd/config.toml ]; then
+            sudo cp -a /etc/greetd/config.toml "/etc/greetd/config.toml.bak.$(date +%Y%m%d-%H%M%S)"
+        fi
+        sudo install -Dm644 "$SCRIPT_DIR/configs/greetd/config.toml" /etc/greetd/config.toml
+        sudo install -Dm644 "$SCRIPT_DIR/configs/greetd/environments" /etc/greetd/environments
+        if command -v systemctl >/dev/null 2>&1; then
+            sudo systemctl disable display-manager.service 2>/dev/null || true
+            sudo systemctl enable greetd.service 2>/dev/null || true
+        fi
     fi
 
     if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
