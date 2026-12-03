@@ -47,7 +47,7 @@ jobs:
             blurred-player
           )
           for repo in "${REPOS[@]}"; do
-            URL=$(printf 'https://github.com' "$repo")
+            URL="https://github.com{{ github.repository_owner }}/$repo.git"
             echo "==> Cloning & building $repo from $URL..."
             git clone --depth=1 "$URL" "/tmp/blurred-src/$repo"
             make -C "/tmp/blurred-src/$repo" -j"$(nproc)"
