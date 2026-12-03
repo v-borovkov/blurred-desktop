@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# If nouveau is bound without 3D render acceleration, use wlroots pixman + GTK cairo so greeter & desktop always boot
+if lsmod 2>/dev/null | grep -q "^nouveau\b"; then
+    if [ ! -e /dev/dri/renderD128 ] || ! grep -q "nvidia" /sys/kernel/debug/dri/*/name 2>/dev/null; then
+        export WLR_RENDERER=pixman
+        export WLR_RENDERER_ALLOW_SOFTWARE=1
+        export GSK_RENDERER=cairo
+    fi
+fi
+exec "$@"

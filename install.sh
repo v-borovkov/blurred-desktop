@@ -199,5 +199,7 @@ if [ "$MODE" != "--configs-only" ]; then
     done
 fi
 
+sudo install -Dm755 "$SCRIPT_DIR/scripts/blurred-update" /usr/local/bin/blurred-update
+sudo install -Dm755 "$SCRIPT_DIR/scripts/blurred-wayland-exec" /usr/local/bin/blurred-wayland-exec
 deploy_configs
 echo "==> Blurred Desktop Suite installation complete! Select 'Blurred Desktop (Wayfire)' at login."
