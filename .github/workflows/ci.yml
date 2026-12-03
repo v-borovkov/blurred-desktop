@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    name: Validate Scripts, Configs & Kiwi Schema
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install shellcheck & libxml2-utils
+        run: sudo apt-get update && sudo apt-get install -y shellcheck libxml2-utils
+
+      - name: Syntax & ShellCheck Validation
+        run: |
+          bash -n install.sh
+          bash -n scripts/blurred-update
+          bash -n kiwi/build_iso.sh
+          bash -n kiwi/config.sh
+          shellcheck -S warning install.sh scripts/blurred-update kiwi/build_iso.sh kiwi/config.sh
+
+      - name: Validate Kiwi XML & Config Files
+        run: |
+          xmllint --noout kiwi/appliance.kiwi
+          test -f configs/wayfire.ini
+          test -f configs/blurred/theme.ini
+          test -f configs/greetd/config.toml
+          test -f configs/systemd/user/blurred-files-portal.service
+          test -f wallpapers/default.jpg
