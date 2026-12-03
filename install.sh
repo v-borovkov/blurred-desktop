@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ORG_URL="${BLURRED_ORG_URL:-https://github.comv-borovkov}"
+ORG_URL="${BLURRED_ORG_URL:-https://github.com/v-borovkov}"
 BUILD_ROOT="${BLURRED_BUILD_ROOT:-$HOME/.cache/blurred-desktop-src}"
 MODE="${1:-online}"
 
@@ -60,11 +60,19 @@ install_system_deps() {
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v apt-get >/dev/null 2>&1; then
         sudo apt-get update
+        sudo apt-get --fix-broken install -y || true
+        sudo apt-get dist-upgrade -y
         sudo apt-get install -y \
-            build-essential meson ninja-build pkg-config git wayfire mako-notifier swaybg \
-            xdg-desktop-portal \
-            libgtk-4-dev libgtk4-layer-shell-dev wayfire-dev libwf-config-dev \
-            libpoppler-glib-dev libwebp-dev
+            build-essential meson ninja-build pkg-config git \
+            libgtk-4-dev libgtk4-layer-shell-dev libpoppler-glib-dev libwebp-dev \
+            wayfire mako-notifier swaybg xdg-desktop-portal xdg-desktop-portal-wlr \
+            foot wlsunset swayidle swaylock xsettingsd grim slurp wl-clipboard \
+            brightnessctl playerctl pavucontrol bluez
+        for opt_pkg in wayfire-dev libwf-config-dev hyprpicker wlr-randr \
+                       policykit-1-gnome polkit-gnome network-manager-gnome \
+                       network-manager-applet greetd cage; do
+            sudo apt-get install -y "$opt_pkg" 2>/dev/null || true
+        done
     elif command -v pacman >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm \
             base-devel meson ninja pkgconf git wayfire mako swaybg \
@@ -139,6 +147,10 @@ fi
 if [ "$MODE" != "--configs-only" ]; then
     mkdir -p "$BUILD_ROOT"
     for repo in "${REPOS[@]}"; do
+        if [ "$repo" = "blurred-decor" ] && ! pkg-config --exists wayfire wf-config 2>/dev/null; then
+            echo "==> Skipping blurred-decor (wayfire/wf-config dev headers not installed on this system)."
+            continue
+        fi
         echo "==> Building & installing $repo..."
         if [ "$MODE" = "--offline" ] && [ -d "$SCRIPT_DIR/sources/$repo" ]; then
             SRC_DIR="$SCRIPT_DIR/sources/$repo"
