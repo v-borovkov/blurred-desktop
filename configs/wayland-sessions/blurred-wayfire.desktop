@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Blurred Desktop (Wayfire)
+Comment=Frosted superellipse Wayfire desktop environment
+Exec=wayfire
+Type=Application
+DesktopNames=Wayfire

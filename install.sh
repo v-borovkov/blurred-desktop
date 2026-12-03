@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ORG_URL="${BLURRED_ORG_URL:-https://github.com}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ORG_URL="${BLURRED_ORG_URL:-https://github.comv-borovkov}"
 BUILD_ROOT="${BLURRED_BUILD_ROOT:-$HOME/.cache/blurred-desktop-src}"
+MODE="${1:-online}"
 
 REPOS=(
     "blurred-decor"
@@ -17,42 +19,136 @@ REPOS=(
     "blurred-calculator"
     "blurred-pdf"
     "blurred-editor"
+    "blurred-player"
 )
 
-echo "==> Installing system dependencies..."
-if command -v zypper >/dev/null 2>&1; then
-    sudo zypper install -y gcc gcc-c++ make meson ninja pkg-config git \
-        'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
-        'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
-elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y gcc gcc-c++ make meson ninja-build pkgconf-pkg-config git \
-        'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
-        'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
-elif command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get update
-    sudo apt-get install -y build-essential meson ninja-build pkg-config git \
-        libgtk-4-dev libgtk4-layer-shell-dev wayfire libwf-config-dev \
-        libpoppler-glib-dev libwebp-dev
+if [ "$MODE" = "--bundle" ]; then
+    OUT_TAR="${2:-$HOME/blurred-desktop-portable.tar.gz}"
+    TMP_STAGE="$(mktemp -d)"
+    trap 'rm -rf "$TMP_STAGE"' EXIT
+    mkdir -p "$TMP_STAGE/blurred-desktop/sources"
+    cp -a "$SCRIPT_DIR/install.sh" "$SCRIPT_DIR/README.md" "$SCRIPT_DIR/LICENSE" "$SCRIPT_DIR/configs" "$SCRIPT_DIR/wallpapers" "$TMP_STAGE/blurred-desktop/"
+    for repo in "${REPOS[@]}"; do
+        if [ -d "$HOME/$repo/.git" ]; then
+            git clone --depth=1 "file://$HOME/$repo" "$TMP_STAGE/blurred-desktop/sources/$repo"
+        elif [ -d "$BUILD_ROOT/$repo/.git" ]; then
+            git clone --depth=1 "file://$BUILD_ROOT/$repo" "$TMP_STAGE/blurred-desktop/sources/$repo"
+        else
+            git clone --depth=1 "$ORG_URL/$repo.git" "$TMP_STAGE/blurred-desktop/sources/$repo"
+        fi
+        rm -rf "$TMP_STAGE/blurred-desktop/sources/$repo/.git"
+    done
+    tar -czf "$OUT_TAR" -C "$TMP_STAGE" blurred-desktop
+    echo "==> Created offline USB bundle: $OUT_TAR"
+    echo "    Copy it to any PC, extract, and run: ./install.sh --offline"
+    exit 0
 fi
 
-mkdir -p "$BUILD_ROOT"
-for repo in "${REPOS[@]}"; do
-    echo "==> Building & installing $repo..."
-    if [ -d "$BUILD_ROOT/$repo/.git" ]; then
-        git -C "$BUILD_ROOT/$repo" pull --ff-only
-    else
-        git clone "$ORG_URL/$repo.git" "$BUILD_ROOT/$repo"
+install_system_deps() {
+    echo "==> Installing system dependencies..."
+    if command -v zypper >/dev/null 2>&1; then
+        sudo zypper --non-interactive install -y \
+            gcc gcc-c++ make meson ninja pkgconf-pkg-config git wayfire mako swaybg \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome greetd \
+            'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
+            'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y \
+            gcc gcc-c++ make meson ninja-build pkgconf-pkg-config git wayfire mako swaybg \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome \
+            'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
+            'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
+    elif command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y \
+            build-essential meson ninja-build pkg-config git wayfire mako-notifier swaybg \
+            xdg-desktop-portal \
+            libgtk-4-dev libgtk4-layer-shell-dev wayfire-dev libwf-config-dev \
+            libpoppler-glib-dev libwebp-dev
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm \
+            base-devel meson ninja pkgconf git wayfire mako swaybg \
+            xdg-desktop-portal xdg-desktop-portal-wlr foot wlsunset swayidle swaylock xsettingsd polkit-gnome gtk4 gtk4-layer-shell wf-config poppler-glib libwebp
+    fi
+}
+
+deploy_configs() {
+    echo "==> Deploying Blurred Desktop configs & portals..."
+    BACKUP_DIR="$HOME/.config/blurred-backup-$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$HOME/.config/blurred" "$HOME/.config/blurred_panel" "$HOME/.config/blurred_dock" \
+             "$HOME/.config/blurred_files" "$HOME/.config/xdg-desktop-portal" \
+             "$HOME/.config/systemd/user" "$HOME/.local/share/dbus-1/services"
+
+    mkdir -p "$HOME/.local/share/wallpapers/blurred"
+    if [ -d "$SCRIPT_DIR/wallpapers" ]; then
+        cp -a "$SCRIPT_DIR/wallpapers/"* "$HOME/.local/share/wallpapers/blurred/" 2>/dev/null || true
     fi
 
-    cd "$BUILD_ROOT/$repo"
-    if [ -f "meson.build" ]; then
-        meson setup build --wipe || meson setup build
-        ninja -C build
-        sudo ninja -C build install
-    elif [ -f "Makefile" ]; then
-        make -j"$(nproc)"
-        sudo make install
-    fi
-done
+    for rel in wayfire.ini blurred/theme.ini blurred_panel/panel.ini blurred_dock/dock.ini \
+               blurred_files/settings.ini xdg-desktop-portal/portals.conf \
+               systemd/user/blurred-files-portal.service; do
+        if [ -f "$SCRIPT_DIR/configs/$rel" ]; then
+            if [ -f "$HOME/.config/$rel" ]; then
+                mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+                cp -a "$HOME/.config/$rel" "$BACKUP_DIR/$rel"
+            fi
+            sed "s|\$HOME|$HOME|g" "$SCRIPT_DIR/configs/$rel" > "$HOME/.config/$rel"
+        fi
+    done
 
-echo "==> Blurred Desktop Suite installation complete!"
+    cp -a "$HOME/.config/xdg-desktop-portal/portals.conf" "$HOME/.config/xdg-desktop-portal/wayfire-portals.conf"
+    cp -a "$HOME/.config/xdg-desktop-portal/portals.conf" "$HOME/.config/xdg-desktop-portal/Wayfire-portals.conf"
+
+    cat << 'DBUS_EOF' > "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.blurred.service"
+[D-Bus Service]
+Name=org.freedesktop.impl.portal.desktop.blurred
+Exec=/usr/local/bin/blurred_files --portal
+SystemdService=blurred-files-portal.service
+DBUS_EOF
+
+    if [ -f "$SCRIPT_DIR/configs/wayland-sessions/blurred-wayfire.desktop" ]; then
+        sudo install -Dm644 "$SCRIPT_DIR/configs/wayland-sessions/blurred-wayfire.desktop" \
+            /usr/share/wayland-sessions/blurred-wayfire.desktop
+    fi
+
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+        systemctl --user daemon-reload || true
+        systemctl --user enable --now blurred-files-portal.service || true
+        systemctl --user restart xdg-desktop-portal || true
+    fi
+}
+
+if [ "$MODE" != "--configs-only" ] && [ "$MODE" != "--offline" ]; then
+    install_system_deps
+fi
+
+if [ "$MODE" != "--configs-only" ]; then
+    mkdir -p "$BUILD_ROOT"
+    for repo in "${REPOS[@]}"; do
+        echo "==> Building & installing $repo..."
+        if [ "$MODE" = "--offline" ] && [ -d "$SCRIPT_DIR/sources/$repo" ]; then
+            SRC_DIR="$SCRIPT_DIR/sources/$repo"
+        else
+            if [ -d "$BUILD_ROOT/$repo/.git" ]; then
+                git -C "$BUILD_ROOT/$repo" pull --ff-only
+            else
+                git clone "$ORG_URL/$repo.git" "$BUILD_ROOT/$repo"
+            fi
+            SRC_DIR="$BUILD_ROOT/$repo"
+        fi
+
+        cd "$SRC_DIR"
+        if [ -f "meson.build" ]; then
+            meson setup build --wipe || meson setup build
+            ninja -C build
+            sudo ninja -C build install
+        elif [ -f "Makefile" ]; then
+            make clean || true
+            make -j"$(nproc)"
+            sudo make install
+        fi
+    done
+fi
+
+deploy_configs
+echo "==> Blurred Desktop Suite installation complete! Select 'Blurred Desktop (Wayfire)' at login."
