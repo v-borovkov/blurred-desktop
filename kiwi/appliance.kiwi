@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<image schemaversion="7.4" name="Blurred-OS-Tumbleweed">
+    <description type="system">
+        <author>v-borovkov</author>
+        <contact>https://github.com</contact>
+        <specification>Blurred OS - Frosted Superellipse Wayfire Desktop on openSUSE Tumbleweed</specification>
+    </description>
+    <preferences>
+        <version>0.1.0</version>
+        <packagemanager>zypper</packagemanager>
+        <bootloader-theme>openSUSE</bootloader-theme>
+        <bootsplash-theme>bgrt</bootsplash-theme>
+        <locale>en_US</locale>
+        <keytable>de-nodeadkeys</keytable>
+        <timezone>Europe/Berlin</timezone>
+        <rpm-excludedocs>true</rpm-excludedocs>
+        <type image="iso" primary="true" flags="overlay" hybrid="true" hybridpersistent="true" hybridpersistent_filesystem="ext4" firmware="uefi" initrd_system="dracut" installiso="true" mediacheck="true">
+            <bootloader name="grub2" console="gfxterm" timeout="5"/>
+            <systemdisk name="BlurredOS">
+                <volume name="home"/>
+                <volume name="var"/>
+            </systemdisk>
+        </type>
+    </preferences>
+    <users>
+        <user home="/root" name="root" password="blurredos" pwdformat="plain"/>
+        <user home="/home/live" name="live" password="" pwdformat="plain" groups="wheel,video,audio,input,render"/>
+    </users>
+    <repository type="rpm-md" alias="tumbleweed-oss" priority="1">
+        <source path="https://opensuse.org"/>
+    </repository>
+    <repository type="rpm-md" alias="tumbleweed-nonoss" priority="2">
+        <source path="https://opensuse.org"/>
+    </repository>
+    <packages type="image">
+        <package name="kernel-default"/>
+        <package name="dracut-kiwi-live"/>
+        <package name="grub2"/>
+        <package name="grub2-x86_64-efi"/>
+        <package name="shim"/>
+        <package name="efibootmgr"/>
+        <package name="systemd"/>
+        <package name="systemd-sysvinit"/>
+        <package name="udev"/>
+        <package name="dbus-1"/>
+        <package name="polkit"/>
+        <package name="sudo"/>
+        <package name="shadow"/>
+        <package name="bash"/>
+        <package name="coreutils"/>
+        <package name="util-linux"/>
+        <package name="iproute2"/>
+        <package name="iputils"/>
+        <package name="ca-certificates-mozilla"/>
+        <package name="MozillaFirefox"/>
+        <package name="Mesa"/>
+        <package name="Mesa-dri"/>
+        <package name="Mesa-libEGL1"/>
+        <package name="Mesa-libGL1"/>
+        <package name="Mesa-vulkan-device-select"/>
+        <package name="libvulkan1"/>
+        <package name="vulkan-loader"/>
+        <package name="wayland"/>
+        <package name="xorg-x11-server-wayland"/>
+        <package name="libgtk-4-1"/>
+        <package name="libgtk4-layer-shell0"/>
+        <package name="libpoppler-glib8"/>
+        <package name="libwebp7"/>
+        <package name="google-noto-sans-fonts"/>
+        <package name="google-noto-coloremoji-fonts"/>
+        <package name="adwaita-icon-theme"/>
+        <package name="pipewire"/>
+        <package name="pipewire-pulseaudio"/>
+        <package name="pipewire-alsa"/>
+        <package name="wireplumber"/>
+        <package name="NetworkManager"/>
+        <package name="bluez"/>
+        <package name="upower"/>
+        <package name="brightnessctl"/>
+        <package name="playerctl"/>
+        <package name="pavucontrol"/>
+        <package name="wayfire"/>
+        <package name="wf-config"/>
+        <package name="greetd"/>
+        <package name="cage"/>
+        <package name="foot"/>
+        <package name="mako"/>
+        <package name="swaybg"/>
+        <package name="swayidle"/>
+        <package name="swaylock"/>
+        <package name="xsettingsd"/>
+        <package name="polkit-gnome"/>
+        <package name="hyprpicker"/>
+        <package name="wlr-randr"/>
+        <package name="grim"/>
+        <package name="slurp"/>
+        <package name="wl-clipboard"/>
+        <package name="xdg-desktop-portal"/>
+        <package name="xdg-desktop-portal-wlr"/>
+        <package name="xdg-utils"/>
+        <package name="calamares"/>
+    </packages>
+    <packages type="bootstrap">
+        <package name="filesystem"/>
+        <package name="glibc-locale-base"/>
+        <package name="ca-certificates-mozilla"/>
+    </packages>
+</image>
