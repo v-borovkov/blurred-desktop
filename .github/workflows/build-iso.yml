@@ -35,7 +35,7 @@ jobs:
             python3-kiwi kiwi-systemdeps-iso-media \
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' \
             'pkgconfig(wayfire)' 'pkgconfig(wf-config)' \
-            'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
+            'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)' Mesa-libGLESv3-devel Mesa-libGLESv2-devel Mesa-libEGL-devel
 
       - name: Clone & Build All 13 Blurred Suite Repositories
         run: |
