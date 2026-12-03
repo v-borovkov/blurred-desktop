@@ -59,19 +59,29 @@ install_system_deps() {
             'pkgconfig(gtk4)' 'pkgconfig(gtk4-layer-shell-0)' 'pkgconfig(wayfire)' \
             'pkgconfig(wf-config)' 'pkgconfig(poppler-glib)' 'pkgconfig(libwebp)'
     elif command -v apt-get >/dev/null 2>&1; then
-        sudo apt-get update
-        sudo apt-get --fix-broken install -y || true
-        sudo apt-get dist-upgrade -y
+        if command -v pikman >/dev/null 2>&1; then
+            echo "==> PikaOS detected: syncing repositories via pikman..."
+            sudo pikman update || true
+            sudo pikman upgrade -y || true
+        else
+            sudo apt-get update
+            sudo apt-get --fix-broken install -y || true
+            sudo apt-get dist-upgrade -y || true
+        fi
+
+        # Core GTK4 build toolchain (required for all suite apps)
         sudo apt-get install -y \
-            build-essential meson ninja-build pkg-config git \
-            libgtk-4-dev libgtk4-layer-shell-dev libpoppler-glib-dev libwebp-dev \
-            wayfire mako-notifier swaybg xdg-desktop-portal xdg-desktop-portal-wlr \
-            foot wlsunset swayidle swaylock xsettingsd grim slurp wl-clipboard \
-            brightnessctl playerctl pavucontrol bluez
-        for opt_pkg in wayfire-dev libwf-config-dev hyprpicker wlr-randr \
-                       policykit-1-gnome polkit-gnome network-manager-gnome \
-                       network-manager-applet greetd cage; do
-            sudo apt-get install -y "$opt_pkg" 2>/dev/null || true
+            build-essential pkg-config git libgtk-4-dev libgtk4-layer-shell-dev
+
+        # Per-package install so a rolling repo version skew on one package never aborts the suite
+        for pkg in wayfire mako-notifier swaybg xdg-desktop-portal xdg-desktop-portal-wlr \
+                   libpoppler-glib-dev libwebp-dev meson ninja-build \
+                   foot wlsunset swayidle swaylock xsettingsd grim slurp wl-clipboard \
+                   brightnessctl playerctl pavucontrol bluez \
+                   wayfire-dev libwf-config-dev hyprpicker wlr-randr \
+                   policykit-1-gnome polkit-gnome network-manager-gnome \
+                   network-manager-applet greetd cage; do
+            sudo apt-get install -y "$pkg" 2>/dev/null || echo "Note: skipping unavailable/conflicting package $pkg"
         done
     elif command -v pacman >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm \
@@ -149,6 +159,10 @@ if [ "$MODE" != "--configs-only" ]; then
     for repo in "${REPOS[@]}"; do
         if [ "$repo" = "blurred-decor" ] && ! pkg-config --exists wayfire wf-config 2>/dev/null; then
             echo "==> Skipping blurred-decor (wayfire/wf-config dev headers not installed on this system)."
+            continue
+        fi
+        if [ "$repo" = "blurred-pdf" ] && ! pkg-config --exists poppler-glib 2>/dev/null; then
+            echo "==> Skipping blurred-pdf (poppler-glib dev headers not installed on this system)."
             continue
         fi
         echo "==> Building & installing $repo..."
