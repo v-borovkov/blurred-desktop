@@ -75,6 +75,7 @@ DBUS_EOF
 
 ln -sf ../blurred-files-portal.service "$STAGE_ROOT/etc/skel/.config/systemd/user/default.target.wants/blurred-files-portal.service"
 
+install -Dm755 "$REPO_ROOT/scripts/blurred-update" "$STAGE_ROOT/usr/local/bin/blurred-update"
 cp -a "$REPO_ROOT/configs/greetd/config.toml" "$STAGE_ROOT/etc/greetd/config.toml"
 cp -a "$REPO_ROOT/configs/greetd/environments" "$STAGE_ROOT/etc/greetd/environments"
 cp -a "$REPO_ROOT/configs/wayland-sessions/blurred-wayfire.desktop" "$STAGE_ROOT/usr/share/wayland-sessions/blurred-wayfire.desktop"
