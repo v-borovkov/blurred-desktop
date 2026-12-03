@@ -47,8 +47,9 @@ jobs:
             blurred-player
           )
           for repo in "${REPOS[@]}"; do
-            echo "==> Cloning & building $repo..."
-            git clone --depth=1 "https://github.com{repo}.git" "/tmp/blurred-src/$repo"
+            URL=$(printf 'https://github.com' "$repo")
+            echo "==> Cloning & building $repo from $URL..."
+            git clone --depth=1 "$URL" "/tmp/blurred-src/$repo"
             make -C "/tmp/blurred-src/$repo" -j"$(nproc)"
             mv "/tmp/blurred-src/$repo" "$HOME/$repo"
           done
