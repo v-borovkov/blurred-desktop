@@ -92,6 +92,6 @@ CAL_EOF
 chmod +x "$STAGE_ROOT/etc/skel/Desktop/install-blurred-os.desktop"
 
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
-rm -rf "$OUT_DIR"
+sudo rm -rf "$OUT_DIR"
 sudo kiwi-ng --type iso system build --description "$SCRIPT_DIR" --target-dir "$OUT_DIR"
 ls -lh "$OUT_DIR"/*.iso

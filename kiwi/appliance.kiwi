@@ -14,12 +14,8 @@
         <keytable>de-nodeadkeys</keytable>
         <timezone>Europe/Berlin</timezone>
         <rpm-excludedocs>true</rpm-excludedocs>
-        <type image="iso" primary="true" flags="overlay" hybrid="true" hybridpersistent="true" hybridpersistent_filesystem="ext4" firmware="uefi" initrd_system="dracut" installiso="true" mediacheck="true">
+        <type image="iso" primary="true" flags="overlay" hybridpersistent="true" hybridpersistent_filesystem="ext4" firmware="uefi" mediacheck="true" volid="BlurredOS">
             <bootloader name="grub2" console="gfxterm" timeout="5"/>
-            <systemdisk name="BlurredOS">
-                <volume name="home"/>
-                <volume name="var"/>
-            </systemdisk>
         </type>
     </preferences>
     <users>
@@ -27,10 +23,10 @@
         <user home="/home/live" name="live" password="" pwdformat="plain" groups="wheel,video,audio,input,render"/>
     </users>
     <repository type="rpm-md" alias="tumbleweed-oss" priority="1">
-        <source path="https://opensuse.org"/>
+        <source path="http://download.opensuse.org/tumbleweed/repo/oss/"/>
     </repository>
     <repository type="rpm-md" alias="tumbleweed-nonoss" priority="2">
-        <source path="https://opensuse.org"/>
+        <source path="http://download.opensuse.org/tumbleweed/repo/non-oss/"/>
     </repository>
     <packages type="image">
         <package name="kernel-default"/>
@@ -40,7 +36,6 @@
         <package name="shim"/>
         <package name="efibootmgr"/>
         <package name="systemd"/>
-        <package name="systemd-sysvinit"/>
         <package name="udev"/>
         <package name="dbus-1"/>
         <package name="polkit"/>
@@ -59,8 +54,6 @@
         <package name="Mesa-libGL1"/>
         <package name="Mesa-vulkan-device-select"/>
         <package name="libvulkan1"/>
-        <package name="vulkan-loader"/>
-        <package name="wayland"/>
         <package name="xorg-x11-server-wayland"/>
         <package name="libgtk-4-1"/>
         <package name="libgtk4-layer-shell0"/>
@@ -80,7 +73,6 @@
         <package name="playerctl"/>
         <package name="pavucontrol"/>
         <package name="wayfire"/>
-        <package name="wf-config"/>
         <package name="greetd"/>
         <package name="cage"/>
         <package name="foot"/>
