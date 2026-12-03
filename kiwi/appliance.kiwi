@@ -50,9 +50,16 @@
         <package name="MozillaFirefox"/>
         <package name="Mesa"/>
         <package name="Mesa-dri"/>
+        <package name="Mesa-gallium"/>
         <package name="Mesa-libEGL1"/>
         <package name="Mesa-libGL1"/>
         <package name="Mesa-vulkan-device-select"/>
+        <package name="libdrm_nouveau2"/>
+        <package name="libdrm_amdgpu1"/>
+        <package name="libdrm_intel"/>
+        <package name="kernel-firmware-nvidia"/>
+        <package name="kernel-firmware-amdgpu"/>
+        <package name="kernel-firmware-intel"/>
         <package name="libvulkan1"/>
         <package name="xorg-x11-server-wayland"/>
         <package name="libgtk-4-1"/>

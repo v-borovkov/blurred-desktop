@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "env XCURSOR_THEME=volantes-light-cursors XCURSOR_SIZE=32 cage -s -- blurred_greeter"
+command = "env WLR_RENDERER_ALLOW_SOFTWARE=1 XCURSOR_THEME=volantes-light-cursors XCURSOR_SIZE=32 cage -s -- blurred_greeter"
 user = "greeter"

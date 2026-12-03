@@ -29,3 +29,6 @@ if [ -d /home/live ]; then
     sed -i "s|\$HOME|/home/live|g" /home/live/.config/wayfire.ini /home/live/.config/blurred_files/settings.ini 2>/dev/null || true
     chown -R live:users /home/live
 fi
+
+# Ensure Wayfire & cage boot cleanly on GPUs without 3D firmware or VMs
+echo "WLR_RENDERER_ALLOW_SOFTWARE=1" >> /etc/environment
