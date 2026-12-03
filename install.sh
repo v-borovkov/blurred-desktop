@@ -111,6 +111,9 @@ deploy_configs() {
                 cp -a "$HOME/.config/$rel" "$BACKUP_DIR/$rel"
             fi
             sed "s|\$HOME|$HOME|g" "$SCRIPT_DIR/configs/$rel" > "$HOME/.config/$rel"
+            if [ "$rel" = "wayfire.ini" ] && ! pkg-config --exists wayfire wf-config 2>/dev/null; then
+                sed -i 's/ blurred-decor//g' "$HOME/.config/wayfire.ini"
+            fi
         fi
     done
 
@@ -129,7 +132,7 @@ DBUS_EOF
             /usr/share/wayland-sessions/blurred-wayfire.desktop
     fi
 
-    if [ -d "$SCRIPT_DIR/configs/greetd" ] && command -v greetd >/dev/null 2>&1 && command -v cage >/dev/null 2>&1 && command -v wayfire >/dev/null 2>&1 && [ -x /usr/local/bin/blurred_greeter ]; then
+    if [ "${2:-}" = "--with-greetd" ] && [ -d "$SCRIPT_DIR/configs/greetd" ] && command -v greetd >/dev/null 2>&1 && command -v cage >/dev/null 2>&1 && command -v wayfire >/dev/null 2>&1 && [ -x /usr/local/bin/blurred_greeter ]; then
         echo "==> Configuring greetd + blurred_greeter login manager..."
         GREETER_USER="greeter"
         if id -u _greetd >/dev/null 2>&1; then
