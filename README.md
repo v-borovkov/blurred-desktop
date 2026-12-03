@@ -1,6 +1,6 @@
 # Blurred Desktop Suite
 
-**Note:** Blurred Desktop Suite is currently in **beta**. Please report any compositor-specific quirks or edge cases via GitHub Issues.
+**Note:** Blurred Desktop Suite is currently in **alpha**. Please report any compositor-specific quirks or edge cases via GitHub Issues.
 
 A hardware-accelerated, frosted-glass superellipse desktop environment for **Wayfire / Wayland**, built in C17 / C++20 and GTK4 + Cairo with live theme synchronization (`~/.config/blurred/theme.ini`).
 
