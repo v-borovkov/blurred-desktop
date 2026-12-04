@@ -83,3 +83,19 @@ script:
   - "sed -i '/^\[initial_session\]/,/^$/d' /etc/greetd/config.toml"
   - "userdel -r live || true"
 CAL_SHELL_EOF
+
+# Ensure Calamares launches passwordless via sudo -E (fixes root check & disk detection) and matches Dock StartupWMClass
+cat << 'CAL_SYS_EOF' > /usr/share/applications/calamares.desktop
+[Desktop Entry]
+Name=Install Blurred OS
+Comment=Install Blurred OS to your hard drive
+Exec=sudo -E calamares
+Icon=calamares
+StartupWMClass=calamares
+Terminal=false
+Type=Application
+Categories=System;
+CAL_SYS_EOF
+mkdir -p /etc/skel/Desktop
+cp -f /usr/share/applications/calamares.desktop /etc/skel/Desktop/Install-Blurred-OS.desktop
+chmod +x /etc/skel/Desktop/Install-Blurred-OS.desktop

@@ -8,7 +8,8 @@ NEED_SW=0
 if [ ! -e /dev/dri/renderD128 ]; then
     NEED_SW=1
 elif command -v eglinfo >/dev/null 2>&1; then
-    if ! eglinfo -B 2>/dev/null | grep -qiE "OpenGL ES|Mesa|AMD|Intel|NV|NVIDIA|virgl|radeonsi"; then
+    EGL_OUT="$(eglinfo -B 2>/dev/null || true)"
+    if [ -z "$EGL_OUT" ] || echo "$EGL_OUT" | grep -qiE "llvmpipe|softpipe|swrast"; then
         NEED_SW=1
     fi
 elif lsmod 2>/dev/null | grep -q "^nouveau\b"; then
@@ -21,7 +22,7 @@ if [ "$NEED_SW" -eq 1 ]; then
     export WLR_RENDERER_ALLOW_SOFTWARE=1
     export GSK_RENDERER=cairo
     if [ -f "$HOME/.config/wayfire.ini" ]; then
-        sed -i "s/^blur_by_default.*/blur_by_default = none/; s/ blur / /g" "$HOME/.config/wayfire.ini" 2>/dev/null || true
+        sed -i "s/^blur_by_default.*/blur_by_default = none/; s/ blur / /g; s/ blur$//; s/^blur //" "$HOME/.config/wayfire.ini" 2>/dev/null || true
     fi
 fi
 exec "$@"
