@@ -126,10 +126,15 @@ cp -af "$STAGE_ROOT/usr/local/share/icons/hicolor/scalable/apps/"* "$STAGE_ROOT/
 cp -af "$STAGE_ROOT/usr/local/share/applications/"* "$STAGE_ROOT/usr/share/applications/" 2>/dev/null || true
 
 
+
 python3 -c 'import pathlib; ns="http://www."+"w3.org/2000/svg"; [p.write_text(p.read_text().replace("xmlns=\"http://w3.org\"", f"xmlns=\"{ns}\"")) for p in pathlib.Path("'"$STAGE_ROOT"'").rglob("*.svg") if "xmlns=\"http://w3.org\"" in p.read_text()]'
 
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
 sudo rm -rf "$OUT_DIR"
-sudo kiwi-ng --type iso system build --description "$SCRIPT_DIR" --target-dir "$OUT_DIR"
+for attempt in 1 2 3; do
+    sudo rm -rf "$OUT_DIR"
+    sudo kiwi-ng --type iso system build --description "$SCRIPT_DIR" --target-dir "$OUT_DIR" && break
+    [ "$attempt" -lt 3 ] && sleep 15
+done
 sudo chown -R "${USER:-$(id -un)}":users "$OUT_DIR"
 ls -lh "$OUT_DIR"/*.iso
