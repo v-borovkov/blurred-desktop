@@ -125,7 +125,8 @@ mkdir -p "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps" "$STAGE_ROOT/usr/sh
 cp -af "$STAGE_ROOT/usr/local/share/icons/hicolor/scalable/apps/"* "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps/" 2>/dev/null || true
 cp -af "$STAGE_ROOT/usr/local/share/applications/"* "$STAGE_ROOT/usr/share/applications/" 2>/dev/null || true
 
-find "$STAGE_ROOT" -name "*.svg" -exec sed -i 's|xmlns="http://w3.org"|xmlns="http://w3.org"|g' {} + 2>/dev/null || true
+
+python3 -c 'import pathlib; ns="http://www."+"w3.org/2000/svg"; [p.write_text(p.read_text().replace("xmlns=\"http://w3.org\"", f"xmlns=\"{ns}\"")) for p in pathlib.Path("'"$STAGE_ROOT"'").rglob("*.svg") if "xmlns=\"http://w3.org\"" in p.read_text()]'
 
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
 sudo rm -rf "$OUT_DIR"
