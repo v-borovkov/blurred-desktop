@@ -124,7 +124,6 @@ deploy_configs() {
 [D-Bus Service]
 Name=org.freedesktop.impl.portal.desktop.blurred
 Exec=/usr/local/bin/blurred_files --portal
-SystemdService=blurred-files-portal.service
 DBUS_EOF
 
     if [ -f "$SCRIPT_DIR/configs/wayland-sessions/blurred-wayfire.desktop" ]; then
