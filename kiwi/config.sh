@@ -79,11 +79,11 @@ cat << 'GREETD_LIVE_EOF' > /etc/greetd/config.toml
 vt = 1
 
 [initial_session]
-command = "/usr/local/bin/blurred-wayland-exec wayfire"
+command = "dbus-run-session /usr/local/bin/blurred-wayland-exec wayfire"
 user = "live"
 
 [default_session]
-command = "/usr/local/bin/blurred-wayland-exec wayfire"
+command = "dbus-run-session /usr/local/bin/blurred-wayland-exec wayfire"
 user = "live"
 GREETD_LIVE_EOF
 chown -R greeter:greeter /etc/greetd

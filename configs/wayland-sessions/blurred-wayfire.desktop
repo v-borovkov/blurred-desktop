@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Blurred Desktop (Wayfire)
 Comment=Frosted superellipse Wayfire desktop environment
-Exec=/usr/local/bin/blurred-wayland-exec wayfire
+Exec=dbus-run-session /usr/local/bin/blurred-wayland-exec wayfire
 Type=Application
 DesktopNames=Wayfire

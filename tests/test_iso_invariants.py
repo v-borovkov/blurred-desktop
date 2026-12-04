@@ -20,6 +20,7 @@ def test_kiwi_xml_valid_and_required_packages():
 
 def test_livecd_autologin_and_no_password_prompts():
     cfg = (ROOT / "kiwi/config.sh").read_text(encoding="utf-8")
+    assert "dbus-run-session" in cfg, "greetd must launch wayfire inside dbus-run-session so blurred_panel & portals have D-Bus"
     assert "nullok" in cfg, "PAM nullok must be enabled so live user auto-login succeeds"
     assert "[initial_session]" in cfg and 'user = "live"' in cfg, "LiveCD must auto-login user live"
     assert "NOPASSWD: ALL" in cfg, "wheel group must have passwordless sudo on LiveCD"
