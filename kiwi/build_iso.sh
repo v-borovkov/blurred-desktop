@@ -73,6 +73,7 @@ cat << 'DBUS_EOF' > "$STAGE_ROOT/etc/skel/.local/share/dbus-1/services/org.freed
 [D-Bus Service]
 Name=org.freedesktop.impl.portal.desktop.blurred
 Exec=/usr/local/bin/blurred_files --portal
+SystemdService=blurred-files-portal.service
 DBUS_EOF
 
 
