@@ -35,7 +35,16 @@ polkit.addRule(function(action, subject) {
 });
 PK_EOF
 
-# Rebuild all icon caches so dock & desktop icons never show missing placeholders
+# Mirror all /usr/local/share icons & desktop entries into /usr/share after RPMs install, then rebuild caches
+mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications
+cp -af /usr/local/share/icons/hicolor/scalable/apps/* /usr/share/icons/hicolor/scalable/apps/ 2>/dev/null || true
+cp -af /usr/local/share/applications/* /usr/share/applications/ 2>/dev/null || true
+for d in /usr/share/icons/* /usr/local/share/icons/*; do
+    [ -d "$d" ] && gtk-update-icon-cache -f -t "$d" 2>/dev/null || true
+    [ -d "$d" ] && gtk4-update-icon-cache -f -t "$d" 2>/dev/null || true
+done
+update-desktop-database /usr/share/applications /usr/local/share/applications 2>/dev/null || true
+
 for d in /usr/share/icons/* /usr/local/share/icons/*; do
     [ -d "$d" ] && gtk-update-icon-cache -f -t "$d" 2>/dev/null || true
 done
