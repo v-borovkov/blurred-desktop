@@ -95,7 +95,7 @@ deploy_configs() {
     BACKUP_DIR="$HOME/.config/blurred-backup-$(date +%Y%m%d-%H%M%S)"
     mkdir -p "$HOME/.config/blurred" "$HOME/.config/blurred_panel" "$HOME/.config/blurred_dock" \
              "$HOME/.config/blurred_files" "$HOME/.config/xdg-desktop-portal" \
-             "$HOME/.config/systemd/user" "$HOME/.local/share/dbus-1/services"
+             "$HOME/.config/systemd/user" "$HOME/.config/environment.d" "$HOME/.local/share/dbus-1/services"
 
     mkdir -p "$HOME/.local/share/wallpapers/blurred"
     if [ -d "$SCRIPT_DIR/wallpapers" ]; then
@@ -104,7 +104,7 @@ deploy_configs() {
 
     for rel in wayfire.ini blurred/theme.ini blurred_panel/panel.ini blurred_dock/dock.ini \
                blurred_files/settings.ini xdg-desktop-portal/portals.conf \
-               systemd/user/blurred-files-portal.service; do
+               systemd/user/blurred-files-portal.service environment.d/blurred.conf; do
         if [ -f "$SCRIPT_DIR/configs/$rel" ]; then
             if [ -f "$HOME/.config/$rel" ]; then
                 mkdir -p "$BACKUP_DIR/$(dirname "$rel")"

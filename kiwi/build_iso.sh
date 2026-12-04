@@ -34,7 +34,7 @@ mkdir -p "$STAGE_ROOT/etc/skel/.config/blurred" \
          "$STAGE_ROOT/etc/skel/.config/blurred_dock" \
          "$STAGE_ROOT/etc/skel/.config/blurred_files" \
          "$STAGE_ROOT/etc/skel/.config/xdg-desktop-portal" \
-         "$STAGE_ROOT/etc/skel/.config/systemd/user/default.target.wants" \
+         "$STAGE_ROOT/etc/skel/.config/systemd/user/default.target.wants" "$STAGE_ROOT/etc/skel/.config/environment.d" \
          "$STAGE_ROOT/etc/skel/.local/share/dbus-1/services" \
          "$STAGE_ROOT/etc/skel/.local/share/wallpapers/blurred" \
          "$STAGE_ROOT/etc/skel/Desktop" \
@@ -64,6 +64,7 @@ cp -a "$REPO_ROOT/configs/xdg-desktop-portal/portals.conf" "$STAGE_ROOT/etc/skel
 cp -a "$REPO_ROOT/configs/xdg-desktop-portal/portals.conf" "$STAGE_ROOT/etc/skel/.config/xdg-desktop-portal/wayfire-portals.conf"
 cp -a "$REPO_ROOT/configs/xdg-desktop-portal/portals.conf" "$STAGE_ROOT/etc/skel/.config/xdg-desktop-portal/Wayfire-portals.conf"
 cp -a "$REPO_ROOT/configs/systemd/user/blurred-files-portal.service" "$STAGE_ROOT/etc/skel/.config/systemd/user/blurred-files-portal.service"
+cp -a "$REPO_ROOT/configs/environment.d/blurred.conf" "$STAGE_ROOT/etc/skel/.config/environment.d/blurred.conf"
 cp -a "$REPO_ROOT/wallpapers/"* "$STAGE_ROOT/etc/skel/.local/share/wallpapers/blurred/" 2>/dev/null || true
 
 cat << 'DBUS_EOF' > "$STAGE_ROOT/etc/skel/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.blurred.service"
