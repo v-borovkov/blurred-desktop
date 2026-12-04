@@ -125,6 +125,8 @@ mkdir -p "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps" "$STAGE_ROOT/usr/sh
 cp -af "$STAGE_ROOT/usr/local/share/icons/hicolor/scalable/apps/"* "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps/" 2>/dev/null || true
 cp -af "$STAGE_ROOT/usr/local/share/applications/"* "$STAGE_ROOT/usr/share/applications/" 2>/dev/null || true
 
+find "$STAGE_ROOT" -name "*.svg" -exec sed -i 's|xmlns="http://w3.org"|xmlns="http://w3.org"|g' {} + 2>/dev/null || true
+
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
 sudo rm -rf "$OUT_DIR"
 sudo kiwi-ng --type iso system build --description "$SCRIPT_DIR" --target-dir "$OUT_DIR"

@@ -25,8 +25,8 @@ if [ "$NEED_SW" -eq 1 ]; then
     [ -f "$HOME/.config/wayfire.ini" ] && sed -i -E "s/^blur_by_default.*/blur_by_default = none/; s/\bblur\b//g; s/\banimate\b//g" "$HOME/.config/wayfire.ini" 2>/dev/null || true
     [ -f "$HOME/.config/blurred/theme.ini" ] && sed -i -E "s/^(window_alpha|card_alpha|panel_alpha|dock_alpha|bg_alpha)=.*/\1=0.96/" "$HOME/.config/blurred/theme.ini" 2>/dev/null || true
     mkdir -p "$HOME/.config/gtk-4.0" "$HOME/.config/gtk-3.0"
-    printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-4.0/settings.ini"
-    printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-3.0/settings.ini"
+    printf "[Settings]\ngtk-enable-animations=false\ngtk-enable-tooltips=false\n" > "$HOME/.config/gtk-4.0/settings.ini"
+    printf "[Settings]\ngtk-enable-animations=false\ngtk-enable-tooltips=false\n" > "$HOME/.config/gtk-3.0/settings.ini"
 fi
 printf "[%s] cmd=%s NEED_SW=%s WLR_RENDERER=%s GSK_RENDERER=%s DBUS=%s\n" "$(date +%T)" "$*" "${NEED_SW:-0}" "${WLR_RENDERER:-auto}" "${GSK_RENDERER:-auto}" "${DBUS_SESSION_BUS_ADDRESS:-none}" >> /tmp/blurred-session.log
 exec "$@"
