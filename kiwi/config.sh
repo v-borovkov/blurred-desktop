@@ -32,3 +32,29 @@ fi
 
 # Ensure Wayfire & cage boot cleanly on GPUs without 3D firmware or VMs
 echo "WLR_RENDERER_ALLOW_SOFTWARE=1" >> /etc/environment
+
+# Auto-login 'live' user directly into Wayfire on LiveCD boot (initial_session runs once on boot)
+cat << 'GREETD_LIVE_EOF' > /etc/greetd/config.toml
+[terminal]
+vt = 1
+
+[initial_session]
+command = "/usr/local/bin/blurred-wayland-exec wayfire"
+user = "live"
+
+[default_session]
+command = "/usr/local/bin/blurred-wayland-exec env XCURSOR_THEME=volantes-light-cursors XCURSOR_SIZE=32 cage -s -- blurred_greeter"
+user = "greeter"
+GREETD_LIVE_EOF
+chown -R greeter:greeter /etc/greetd
+
+# Remove LiveCD initial_session auto-login when Calamares installs to disk
+mkdir -p /etc/calamares/modules
+cat << 'CAL_SHELL_EOF' > /etc/calamares/modules/shellprocess-blurred.conf
+---
+dontChroot: false
+timeout: 30
+script:
+  - "sed -i '/^\[initial_session\]/,/^$/d' /etc/greetd/config.toml"
+  - "userdel -r live || true"
+CAL_SHELL_EOF
