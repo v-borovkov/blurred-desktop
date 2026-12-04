@@ -87,6 +87,7 @@
         <package name="pavucontrol"/>
         <package name="wayfire"/>
         <package name="greetd"/>
+        <package name="dbus-1-tools"/>
         <package name="cage"/>
         <package name="foot"/>
         <package name="mako"/>

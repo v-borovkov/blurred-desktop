@@ -9,7 +9,7 @@ def test_kiwi_xml_valid_and_required_packages():
     xml_root = tree.getroot()
     pkgs = {el.attrib["name"] for el in xml_root.findall(".//packages[@type='image']/package")}
     for required in [
-        "wayfire", "greetd", "cage", "calamares", "foot", "swaybg", "mako",
+        "wayfire", "greetd", "dbus-1-tools", "cage", "calamares", "foot", "swaybg", "mako",
         "Mesa-dri", "Mesa-demo-egl", "kernel-firmware-nvidia",
         "papirus-icon-theme", "hicolor-icon-theme", "adwaita-icon-theme",
         "libpulse0", "pulseaudio-utils", "NetworkManager", "upower",

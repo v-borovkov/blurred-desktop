@@ -27,6 +27,12 @@ if ! command -v kiwi-ng >/dev/null 2>&1; then
     sudo zypper --non-interactive install -y python3-kiwi
 fi
 
+ISO_VER="${GITHUB_REF_NAME#v}"
+ISO_VER="${ISO_VER%%-*}"
+if [[ "$ISO_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    sed -i "s|<version>.*</version>|<version>$ISO_VER</version>|" "$SCRIPT_DIR/appliance.kiwi"
+fi
+
 python3 "$REPO_ROOT/tests/test_iso_invariants.py"
 
 echo "==> Staging Blurred Desktop Suite into $STAGE_ROOT..."
