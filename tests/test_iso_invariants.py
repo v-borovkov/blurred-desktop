@@ -46,7 +46,7 @@ def test_dock_pinned_apps_and_software_fallback():
     assert "llvmpipe" in exec_sh, "blurred-wayland-exec must detect llvmpipe CPU rendering"
     assert "GSK_RENDERER=cairo" in exec_sh, "Software mode must switch GTK4 to cairo so panel/apps render fast"
     assert "blur_by_default = none" in exec_sh
-    assert "0.96" in exec_sh, "Software mode must raise window/panel opacity so windows are not 100% transparent", "Software mode must disable heavy multi-pass Wayfire blur"
+    assert "0.96" in exec_sh, "Software mode must raise window/panel opacity so windows are not 100% transparent"
 
 if __name__ == "__main__":
     test_kiwi_xml_valid_and_required_packages()
