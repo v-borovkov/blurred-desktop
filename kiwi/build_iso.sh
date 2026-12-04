@@ -85,7 +85,7 @@ cat << 'CAL_EOF' > "$STAGE_ROOT/etc/skel/Desktop/install-blurred-os.desktop"
 Name=Install Blurred OS
 Comment=Install Blurred OS to your hard drive
 Exec=sudo calamares
-Icon=system-software-install
+Icon=calamares
 Terminal=false
 Type=Application
 Categories=System;

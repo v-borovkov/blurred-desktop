@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# If nouveau is bound without 3D render acceleration, use wlroots pixman + GTK cairo so greeter & desktop always boot
-if lsmod 2>/dev/null | grep -q "^nouveau\b"; then
-    if [ ! -e /dev/dri/renderD128 ] || ! grep -q "nvidia" /sys/kernel/debug/dri/*/name 2>/dev/null; then
-        export WLR_RENDERER=pixman
-        export WLR_RENDERER_ALLOW_SOFTWARE=1
-        export GSK_RENDERER=cairo
+NEED_SW=0
+if [ ! -e /dev/dri/renderD128 ]; then
+    NEED_SW=1
+elif command -v eglinfo >/dev/null 2>&1; then
+    if ! eglinfo -B 2>/dev/null | grep -qiE "OpenGL ES|Mesa|AMD|Intel|NV|NVIDIA|virgl|radeonsi"; then
+        NEED_SW=1
+    fi
+elif lsmod 2>/dev/null | grep -q "^nouveau\b"; then
+    # Check if nouveau 3D accel is disabled in dmesg
+    if dmesg 2>/dev/null | grep -qiE "nouveau.*(falcon|gsp|accel|gr: init failed)"; then
+        NEED_SW=1
+    fi
+fi
+if [ "$NEED_SW" -eq 1 ]; then
+    export WLR_RENDERER=pixman
+    export WLR_RENDERER_ALLOW_SOFTWARE=1
+    export GSK_RENDERER=cairo
+    if [ -f "$HOME/.config/wayfire.ini" ]; then
+        sed -i "s/^method = bokeh/method = box/; s/^bokeh_iterations = .*/bokeh_iterations = 1/" "$HOME/.config/wayfire.ini" 2>/dev/null || true
     fi
 fi
 exec "$@"

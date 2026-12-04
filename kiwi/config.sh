@@ -24,6 +24,27 @@ ldconfig
 update-desktop-database /usr/local/share/applications /usr/share/applications || true
 gtk4-update-icon-cache -f -t /usr/local/share/icons/hicolor || true
 
+
+# Passwordless polkit authentication for wheel group (no password prompts on LiveCD)
+mkdir -p /etc/polkit-1/rules.d
+cat << 'PK_EOF' > /etc/polkit-1/rules.d/49-blurred-wheel.rules
+polkit.addRule(function(action, subject) {
+    if (subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
+PK_EOF
+
+# Rebuild all icon caches so dock & desktop icons never show missing placeholders
+for d in /usr/share/icons/* /usr/local/share/icons/*; do
+    [ -d "$d" ] && gtk-update-icon-cache -f -t "$d" 2>/dev/null || true
+done
+
+# Ensure Live user Desktop & Calamares launcher exist
+mkdir -p /home/live/Desktop
+cp -a /etc/skel/Desktop/. /home/live/Desktop/ 2>/dev/null || true
+chown -R live:users /home/live
+
 if [ -d /home/live ]; then
     cp -a /etc/skel/. /home/live/
     sed -i "s|\$HOME|/home/live|g" /home/live/.config/wayfire.ini /home/live/.config/blurred_files/settings.ini 2>/dev/null || true

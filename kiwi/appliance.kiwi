@@ -68,6 +68,10 @@
         <package name="google-noto-sans-fonts"/>
         <package name="google-noto-coloremoji-fonts"/>
         <package name="adwaita-icon-theme"/>
+        <package name="hicolor-icon-theme"/>
+        <package name="papirus-icon-theme"/>
+        <package name="Mesa-demo-egl"/>
+        <package name="pulseaudio-utils"/>
         <package name="pipewire"/>
         <package name="pipewire-pulseaudio"/>
         <package name="pipewire-alsa"/>
