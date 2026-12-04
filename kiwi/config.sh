@@ -58,7 +58,13 @@ fi
 # Ensure Wayfire & cage boot cleanly on GPUs without 3D firmware or VMs
 echo "WLR_RENDERER_ALLOW_SOFTWARE=1" >> /etc/environment
 
-# Auto-login 'live' user directly into Wayfire on LiveCD boot (initial_session runs once on boot)
+# Allow empty-password PAM login for LiveCD 'live' user
+pam-config -a --nullok 2>/dev/null || true
+if [ -f /etc/pam.d/greetd ]; then
+    sed -i 's/pam_unix.so/pam_unix.so nullok/g' /etc/pam.d/greetd
+fi
+
+# Auto-login 'live' user directly into Wayfire on LiveCD boot
 cat << 'GREETD_LIVE_EOF' > /etc/greetd/config.toml
 [terminal]
 vt = 1
@@ -68,23 +74,12 @@ command = "/usr/local/bin/blurred-wayland-exec wayfire"
 user = "live"
 
 [default_session]
-command = "/usr/local/bin/blurred-wayland-exec env XCURSOR_THEME=volantes-light-cursors XCURSOR_SIZE=32 cage -s -- blurred_greeter"
-user = "greeter"
+command = "/usr/local/bin/blurred-wayland-exec wayfire"
+user = "live"
 GREETD_LIVE_EOF
 chown -R greeter:greeter /etc/greetd
 
-# Remove LiveCD initial_session auto-login when Calamares installs to disk
-mkdir -p /etc/calamares/modules
-cat << 'CAL_SHELL_EOF' > /etc/calamares/modules/shellprocess-blurred.conf
----
-dontChroot: false
-timeout: 30
-script:
-  - "sed -i '/^\[initial_session\]/,/^$/d' /etc/greetd/config.toml"
-  - "userdel -r live || true"
-CAL_SHELL_EOF
-
-# Ensure Calamares launches passwordless via sudo -E (fixes root check & disk detection) and matches Dock StartupWMClass
+# Override RPM calamares.desktop so it launches passwordless via sudo -E and matches Dock StartupWMClass
 cat << 'CAL_SYS_EOF' > /usr/share/applications/calamares.desktop
 [Desktop Entry]
 Name=Install Blurred OS
@@ -96,6 +91,28 @@ Terminal=false
 Type=Application
 Categories=System;
 CAL_SYS_EOF
-mkdir -p /etc/skel/Desktop
+mkdir -p /etc/skel/Desktop /home/live/Desktop
 cp -f /usr/share/applications/calamares.desktop /etc/skel/Desktop/Install-Blurred-OS.desktop
-chmod +x /etc/skel/Desktop/Install-Blurred-OS.desktop
+cp -f /usr/share/applications/calamares.desktop /home/live/Desktop/Install-Blurred-OS.desktop
+chmod +x /etc/skel/Desktop/Install-Blurred-OS.desktop /home/live/Desktop/Install-Blurred-OS.desktop
+chown -R live:users /home/live
+
+# Restore blurred_greeter login screen and remove 'live' user when Calamares installs to disk
+mkdir -p /etc/calamares/modules
+cat << 'CAL_SHELL_EOF' > /etc/calamares/modules/shellprocess-blurred.conf
+---
+dontChroot: false
+timeout: 30
+script:
+  - |
+    cat << 'G_INST' > /etc/greetd/config.toml
+    [terminal]
+    vt = 1
+
+    [default_session]
+    command = "/usr/local/bin/blurred-wayland-exec env XCURSOR_THEME=volantes-light-cursors XCURSOR_SIZE=32 cage -s -- blurred_greeter"
+    user = "greeter"
+    G_INST
+  - "chown -R greeter:greeter /etc/greetd"
+  - "userdel -r live || true"
+CAL_SHELL_EOF

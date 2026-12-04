@@ -33,3 +33,6 @@ jobs:
           test -f configs/greetd/config.toml
           test -f configs/systemd/user/blurred-files-portal.service
           test -f wallpapers/default.jpg
+
+      - name: Run LiveCD & Desktop Regression Tests
+        run: python3 tests/test_iso_invariants.py

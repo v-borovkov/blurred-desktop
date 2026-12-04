@@ -27,6 +27,8 @@ if ! command -v kiwi-ng >/dev/null 2>&1; then
     sudo zypper --non-interactive install -y python3-kiwi
 fi
 
+python3 "$REPO_ROOT/tests/test_iso_invariants.py"
+
 echo "==> Staging Blurred Desktop Suite into $STAGE_ROOT..."
 rm -rf "$STAGE_ROOT"
 mkdir -p "$STAGE_ROOT/etc/skel/.config/blurred" \
