@@ -2,6 +2,7 @@
 set -euo pipefail
 export NO_AT_BRIDGE=1
 export GTK_A11Y=none
+export GIO_USE_PORTALS=0
 export MALLOC_ARENA_MAX=2
 case ":${XDG_DATA_DIRS:-}:" in *:/usr/local/share:*) ;; *) export XDG_DATA_DIRS="/usr/local/share:${XDG_DATA_DIRS:-/usr/share}" ;; esac
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
@@ -18,8 +19,9 @@ if [ -e /dev/dri/renderD128 ] && ! grep -q "^nouveau " /proc/modules 2>/dev/null
     else NEED_SW=0; fi
 fi
 if [ "$NEED_SW" -eq 1 ]; then
-    export WLR_RENDERER=pixman
+    export WLR_RENDERER=gles2
     export WLR_RENDERER_ALLOW_SOFTWARE=1
+    export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
     export GSK_RENDERER=cairo
     [ -f "$HOME/.config/wayfire.ini" ] && sed -i -E "s/^blur_by_default.*/blur_by_default = none/; s/\bblur\b//g; s/\banimate\b//g" "$HOME/.config/wayfire.ini" 2>/dev/null || true
     [ -f "$HOME/.config/blurred/theme.ini" ] && sed -i -E "s/^(window_alpha|card_alpha|panel_alpha|dock_alpha|bg_alpha)=.*/\1=0.96/" "$HOME/.config/blurred/theme.ini" 2>/dev/null || true
