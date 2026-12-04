@@ -40,6 +40,10 @@ for d in /usr/share/icons/* /usr/local/share/icons/*; do
     [ -d "$d" ] && gtk-update-icon-cache -f -t "$d" 2>/dev/null || true
 done
 
+# Override RPM calamares.desktop so it launches passwordless via sudo -E and matches dock StartupWMClass
+cp -f /etc/skel/Desktop/Install-Blurred-OS.desktop /usr/share/applications/calamares.desktop
+rm -f /usr/share/applications/install-blurred-os.desktop
+
 # Ensure Live user Desktop & Calamares launcher exist
 mkdir -p /home/live/Desktop
 cp -a /etc/skel/Desktop/. /home/live/Desktop/ 2>/dev/null || true

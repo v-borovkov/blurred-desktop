@@ -72,6 +72,9 @@
         <package name="papirus-icon-theme"/>
         <package name="Mesa-demo-egl"/>
         <package name="pulseaudio-utils"/>
+        <package name="xdg-user-dirs"/>
+        <package name="noto-sans-fonts"/>
+        <package name="libpulse0"/>
         <package name="pipewire"/>
         <package name="pipewire-pulseaudio"/>
         <package name="pipewire-alsa"/>

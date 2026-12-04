@@ -80,17 +80,37 @@ cp -a "$REPO_ROOT/configs/greetd/config.toml" "$STAGE_ROOT/etc/greetd/config.tom
 cp -a "$REPO_ROOT/configs/greetd/environments" "$STAGE_ROOT/etc/greetd/environments"
 cp -a "$REPO_ROOT/configs/wayland-sessions/blurred-wayfire.desktop" "$STAGE_ROOT/usr/share/wayland-sessions/blurred-wayfire.desktop"
 
-cat << 'CAL_EOF' > "$STAGE_ROOT/etc/skel/Desktop/install-blurred-os.desktop"
+cat << 'CAL_EOF' > "$STAGE_ROOT/etc/skel/Desktop/Install-Blurred-OS.desktop"
 [Desktop Entry]
 Name=Install Blurred OS
 Comment=Install Blurred OS to your hard drive
-Exec=sudo calamares
+Exec=sudo -E calamares
 Icon=calamares
+StartupWMClass=calamares
 Terminal=false
 Type=Application
 Categories=System;
 CAL_EOF
-chmod +x "$STAGE_ROOT/etc/skel/Desktop/install-blurred-os.desktop"
+chmod +x "$STAGE_ROOT/etc/skel/Desktop/Install-Blurred-OS.desktop"
+
+cat << 'UDIRS_EOF' > "$STAGE_ROOT/etc/skel/.config/user-dirs.dirs"
+XDG_DESKTOP_DIR="$HOME/Desktop"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_DOCUMENTS_DIR="$HOME/Documents"
+XDG_MUSIC_DIR="$HOME/Music"
+XDG_PICTURES_DIR="$HOME/Pictures"
+XDG_VIDEOS_DIR="$HOME/Videos"
+UDIRS_EOF
+
+# Mirror /usr/local/share icons and .desktop files into /usr/share so GTK/Dock find every icon immediately
+mkdir -p "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps" "$STAGE_ROOT/usr/share/applications"
+cp -an "$STAGE_ROOT/usr/local/share/icons/hicolor/scalable/apps/"* "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps/" 2>/dev/null || true
+cp -an "$STAGE_ROOT/usr/local/share/applications/"* "$STAGE_ROOT/usr/share/applications/" 2>/dev/null || true
+install -Dm644 "$STAGE_ROOT/etc/skel/Desktop/Install-Blurred-OS.desktop" "$STAGE_ROOT/usr/share/applications/calamares.desktop"
+
+if [ -f "$STAGE_ROOT/etc/skel/.config/blurred_dock/dock.ini" ]; then
+    sed -i "s/^pinned_apps=/pinned_apps=calamares.desktop;/" "$STAGE_ROOT/etc/skel/.config/blurred_dock/dock.ini"
+fi
 
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
 sudo rm -rf "$OUT_DIR"
