@@ -74,7 +74,6 @@ Exec=/usr/local/bin/blurred_files --portal
 SystemdService=blurred-files-portal.service
 DBUS_EOF
 
-ln -sf ../blurred-files-portal.service "$STAGE_ROOT/etc/skel/.config/systemd/user/default.target.wants/blurred-files-portal.service"
 
 install -Dm755 "$REPO_ROOT/scripts/blurred-update" "$STAGE_ROOT/usr/local/bin/blurred-update"
 install -Dm755 "$REPO_ROOT/scripts/blurred-wayland-exec" "$STAGE_ROOT/usr/local/bin/blurred-wayland-exec"

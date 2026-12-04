@@ -201,5 +201,6 @@ fi
 
 sudo install -Dm755 "$SCRIPT_DIR/scripts/blurred-update" /usr/local/bin/blurred-update
 sudo install -Dm755 "$SCRIPT_DIR/scripts/blurred-wayland-exec" /usr/local/bin/blurred-wayland-exec
+printf 'export XDG_CURRENT_DESKTOP=Wayfire\nexport GTK_USE_PORTAL=1\n' | sudo tee /etc/profile.d/blurred-portal.sh >/dev/null
 deploy_configs
 echo "==> Blurred Desktop Suite installation complete! Select 'Blurred Desktop (Wayfire)' at login."
