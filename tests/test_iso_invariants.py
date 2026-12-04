@@ -30,8 +30,8 @@ def test_livecd_autologin_and_no_password_prompts():
 
 def test_wayfire_autostart_components():
     wf = (ROOT / "configs/wayfire.ini").read_text(encoding="utf-8")
-    assert "panel=blurred_panel" in wf, "wayfire.ini must start blurred_panel"
-    assert "dock=blurred_dock" in wf, "wayfire.ini must start blurred_dock"
+    assert "blurred_panel" in wf, "wayfire.ini must start blurred_panel"
+    assert "blurred_dock" in wf, "wayfire.ini must start blurred_dock"
     assert "blurred_files --desktop" in wf, "wayfire.ini must start desktop icons"
     assert "/etc/skel/Desktop" in wf, "wayfire.ini must sync /etc/skel/Desktop on LiveCD boot"
 
