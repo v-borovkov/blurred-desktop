@@ -114,6 +114,10 @@ if [ -f "$STAGE_ROOT/etc/skel/.config/blurred_dock/dock.ini" ]; then
     sed -i "s/^pinned_apps=/pinned_apps=calamares.desktop;/" "$STAGE_ROOT/etc/skel/.config/blurred_dock/dock.ini"
 fi
 
+mkdir -p "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps" "$STAGE_ROOT/usr/share/applications"
+cp -af "$STAGE_ROOT/usr/local/share/icons/hicolor/scalable/apps/"* "$STAGE_ROOT/usr/share/icons/hicolor/scalable/apps/" 2>/dev/null || true
+cp -af "$STAGE_ROOT/usr/local/share/applications/"* "$STAGE_ROOT/usr/share/applications/" 2>/dev/null || true
+
 echo "==> Building bootable hybrid Live/Install ISO via kiwi-ng..."
 sudo rm -rf "$OUT_DIR"
 sudo kiwi-ng --type iso system build --description "$SCRIPT_DIR" --target-dir "$OUT_DIR"

@@ -47,6 +47,7 @@ def test_dock_pinned_apps_and_software_fallback():
     assert "GSK_RENDERER=cairo" in exec_sh, "Software mode must switch GTK4 to cairo so panel/apps render fast"
     assert "blur_by_default = none" in exec_sh
     assert "0.96" in exec_sh, "Software mode must raise window/panel opacity so windows are not 100% transparent"
+    assert "gtk-enable-animations=false" in exec_sh, "Software mode must disable GTK CSS transition storms"
 
 if __name__ == "__main__":
     test_kiwi_xml_valid_and_required_packages()

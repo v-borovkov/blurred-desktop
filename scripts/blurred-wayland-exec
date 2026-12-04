@@ -22,10 +22,13 @@ if [ "$NEED_SW" -eq 1 ]; then
     export WLR_RENDERER_ALLOW_SOFTWARE=1
     export GSK_RENDERER=cairo
     if [ -f "$HOME/.config/wayfire.ini" ]; then
-        sed -i -E "s/^blur_by_default.*/blur_by_default = none/; s/\bblur\b//g" "$HOME/.config/wayfire.ini" 2>/dev/null || true
+        sed -i -E "s/^blur_by_default.*/blur_by_default = none/; s/\bblur\b//g; s/\banimate\b//g" "$HOME/.config/wayfire.ini" 2>/dev/null || true
     fi
     if [ -f "$HOME/.config/blurred/theme.ini" ]; then
         sed -i -E "s/^(window_alpha|card_alpha|panel_alpha|dock_alpha|bg_alpha)=.*/\1=0.96/" "$HOME/.config/blurred/theme.ini" 2>/dev/null || true
     fi
+    mkdir -p "$HOME/.config/gtk-4.0" "$HOME/.config/gtk-3.0"
+    printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-4.0/settings.ini"
+    printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-3.0/settings.ini"
 fi
 exec "$@"
