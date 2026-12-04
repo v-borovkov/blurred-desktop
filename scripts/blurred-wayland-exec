@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export NO_AT_BRIDGE=1
+export GTK_A11Y=none
+export MALLOC_ARENA_MAX=2
 case ":${XDG_DATA_DIRS:-}:" in
     *:/usr/local/share:*) ;;
     *) export XDG_DATA_DIRS="/usr/local/share:${XDG_DATA_DIRS:-/usr/share}" ;;
@@ -16,9 +19,13 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
     fi
 fi
 NEED_SW=1
-if [ -e /dev/dri/renderD128 ] && command -v eglinfo >/dev/null 2>&1; then
-    EGL_OUT="$(eglinfo -B 2>/dev/null || true)"
-    if echo "$EGL_OUT" | grep -qi "OpenGL ES" && ! echo "$EGL_OUT" | grep -qiE "llvmpipe|softpipe|swrast"; then
+if [ -e /dev/dri/renderD128 ] && ! grep -q "^nouveau " /proc/modules 2>/dev/null; then
+    if command -v eglinfo >/dev/null 2>&1; then
+        EGL_OUT="$(eglinfo -B 2>/dev/null || true)"
+        if echo "$EGL_OUT" | grep -qi "OpenGL ES" && ! echo "$EGL_OUT" | grep -qiE "llvmpipe|softpipe|swrast"; then
+            NEED_SW=0
+        fi
+    else
         NEED_SW=0
     fi
 fi
