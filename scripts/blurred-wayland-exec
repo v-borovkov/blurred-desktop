@@ -29,4 +29,5 @@ if [ "$NEED_SW" -eq 1 ]; then
     printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-4.0/settings.ini"
     printf "[Settings]\ngtk-enable-animations=false\n" > "$HOME/.config/gtk-3.0/settings.ini"
 fi
+printf "[%s] cmd=%s NEED_SW=%s WLR_RENDERER=%s GSK_RENDERER=%s DBUS=%s\n" "$(date +%T)" "$*" "${NEED_SW:-0}" "${WLR_RENDERER:-auto}" "${GSK_RENDERER:-auto}" "${DBUS_SESSION_BUS_ADDRESS:-none}" >> /tmp/blurred-session.log
 exec "$@"
