@@ -9,7 +9,7 @@ def test_kiwi_xml_valid_and_required_packages():
     xml_root = tree.getroot()
     pkgs = {el.attrib["name"] for el in xml_root.findall(".//packages[@type='image']/package")}
     for required in [
-        "wayfire", "greetd", "dbus-1-tools", "cage", "calamares", "foot", "swaybg", "mako",
+        "wayfire", "greetd", "dbus-1-daemon", "cage", "calamares", "foot", "swaybg", "mako",
         "Mesa-dri", "Mesa-demo-egl", "kernel-firmware-nvidia",
         "papirus-icon-theme", "hicolor-icon-theme", "adwaita-icon-theme",
         "libpulse0", "pulseaudio-utils", "NetworkManager", "upower",
@@ -20,7 +20,8 @@ def test_kiwi_xml_valid_and_required_packages():
 
 def test_livecd_autologin_and_no_password_prompts():
     cfg = (ROOT / "kiwi/config.sh").read_text(encoding="utf-8")
-    assert "dbus-run-session" in cfg, "greetd must launch wayfire inside dbus-run-session so blurred_panel & portals have D-Bus"
+    assert "command = \"dbus-run-session" not in cfg, "Never invoke bare dbus-run-session in greetd; blurred-wayland-exec handles D-Bus safely"
+    assert "FATAL: Missing required executable" in cfg, "config.sh must verify all required binaries exist inside chroot before ISO creation"
     assert "nullok" in cfg, "PAM nullok must be enabled so live user auto-login succeeds"
     assert "[initial_session]" in cfg and 'user = "live"' in cfg, "LiveCD must auto-login user live"
     assert "NOPASSWD: ALL" in cfg, "wheel group must have passwordless sudo on LiveCD"

@@ -4,6 +4,17 @@ case ":${XDG_DATA_DIRS:-}:" in
     *:/usr/local/share:*) ;;
     *) export XDG_DATA_DIRS="/usr/local/share:${XDG_DATA_DIRS:-/usr/share}" ;;
 esac
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    USER_BUS="/run/user/$(id -u)/bus"
+    if [ -S "$USER_BUS" ]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=$USER_BUS"
+    elif command -v dbus-run-session >/dev/null 2>&1; then
+        exec dbus-run-session "$0" "$@"
+    elif command -v dbus-launch >/dev/null 2>&1; then
+        eval "$(dbus-launch --sh-syntax)"
+        export DBUS_SESSION_BUS_ADDRESS
+    fi
+fi
 NEED_SW=1
 if [ -e /dev/dri/renderD128 ] && command -v eglinfo >/dev/null 2>&1; then
     EGL_OUT="$(eglinfo -B 2>/dev/null || true)"

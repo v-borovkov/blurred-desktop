@@ -79,11 +79,11 @@ cat << 'GREETD_LIVE_EOF' > /etc/greetd/config.toml
 vt = 1
 
 [initial_session]
-command = "dbus-run-session /usr/local/bin/blurred-wayland-exec wayfire"
+command = "/usr/local/bin/blurred-wayland-exec wayfire"
 user = "live"
 
 [default_session]
-command = "dbus-run-session /usr/local/bin/blurred-wayland-exec wayfire"
+command = "/usr/local/bin/blurred-wayland-exec wayfire"
 user = "live"
 GREETD_LIVE_EOF
 chown -R greeter:greeter /etc/greetd
@@ -125,3 +125,11 @@ script:
   - "chown -R greeter:greeter /etc/greetd"
   - "userdel -r live || true"
 CAL_SHELL_EOF
+
+# Verify every binary referenced by greetd, Wayfire, and desktop entries actually exists in the image
+for bin in /usr/local/bin/blurred-wayland-exec /usr/bin/wayfire /usr/bin/blurred_panel /usr/local/bin/blurred_dock /usr/local/bin/blurred_files /usr/bin/calamares /usr/bin/foot; do
+    if [ ! -x "$bin" ]; then
+        echo "FATAL: Missing required executable $bin in ISO image!" >&2
+        exit 1
+    fi
+done
