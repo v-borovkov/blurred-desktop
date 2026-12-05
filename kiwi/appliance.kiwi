@@ -90,6 +90,7 @@
         <package name="dbus-1-daemon"/>
         <package name="cage"/>
         <package name="foot"/>
+        <package name="procps"/>
         <package name="mako"/>
         <package name="swaybg"/>
         <package name="swayidle"/>
