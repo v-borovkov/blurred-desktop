@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 
 def test_kiwi_xml_valid_and_required_packages():
+    assert "https://ftp.gwdg.de/pub/opensuse/tumbleweed/repo/oss/" in (ROOT / "kiwi/appliance.kiwi").read_text(), "Invalid GWDG oss mirror URL"
     tree = ET.parse(ROOT / "kiwi/appliance.kiwi")
     xml_root = tree.getroot()
     pkgs = {el.attrib["name"] for el in xml_root.findall(".//packages[@type='image']/package")}

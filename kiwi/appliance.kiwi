@@ -23,10 +23,10 @@
         <user home="/home/live" name="live" password="" pwdformat="plain" groups="wheel,video,audio,input,render"/>
     </users>
     <repository type="rpm-md" alias="tumbleweed-oss" priority="1">
-        <source path="https://gwdg.deoss/"/>
+        <source path="https://ftp.gwdg.de/pub/opensuse/tumbleweed/repo/oss/"/>
     </repository>
     <repository type="rpm-md" alias="tumbleweed-nonoss" priority="2">
-        <source path="https://gwdg.denon-oss/"/>
+        <source path="https://ftp.gwdg.de/pub/opensuse/tumbleweed/repo/non-oss/"/>
     </repository>
     <packages type="image">
         <package name="kernel-default"/>
