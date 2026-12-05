@@ -91,6 +91,7 @@
         <package name="cage"/>
         <package name="foot"/>
         <package name="procps"/>
+        <package name="dejavu-fonts"/>
         <package name="mako"/>
         <package name="swaybg"/>
         <package name="swayidle"/>
